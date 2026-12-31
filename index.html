@@ -613,7 +613,7 @@
       <small id="mode"></small>
     </aside>
     <div class="play">
-      <canvas id="board" width="660" height="1200" aria-label="Tabuleiro de blocos"></canvas>
+      <canvas id="board" width="600" height="1200" aria-label="Tabuleiro de blocos"></canvas>
       <div class="pad" role="group" aria-label="Botões do jogo">
         <button data-key="ArrowLeft" aria-label="Esquerda">←</button
         ><button data-key="ArrowRight" aria-label="Direita">→</button
@@ -756,13 +756,13 @@
         <button id="guideButton">Como jogar</button><button id="top">Top 5</button>
       </div>
       <small id="hint">Pressione Enter para jogar</small
-      ><small id="version" hidden>Versão 1.6</small>
+      ><small id="version" hidden>Versão 1.9</small>
     </section>
   </dialog>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id),
-      W = 11,
+      W = 10,
       H = 20;
     const ctx = $("board").getContext("2d"),
       preview = $("next").getContext("2d");
@@ -779,13 +779,13 @@
     ];
     const colors = [
       "",
-      "#ffbf54",
+      "#ffd83d",
       "#b497ff",
       "#59dca4",
-      "#65a4ff",
+      "#ff9756",
       "#42d8ef",
       "#ff89be",
-      "#ff9756",
+      "#65a4ff",
       "#ff7279",
       "#a9dd60",
     ];
@@ -849,7 +849,7 @@
     function draw() {
       dirty = false;
       ctx.fillStyle = "#101f36";
-      ctx.fillRect(0, 0, 660, 1200);
+      ctx.fillRect(0, 0, 600, 1200);
       ctx.fillStyle = "#142841";
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) ctx.fillRect(x * 60 + 1, y * 60 + 1, 58, 58);
@@ -870,7 +870,7 @@
       if (flash) {
         ctx.globalAlpha = flash.left / 300;
         ctx.fillStyle = "#fff";
-        for (const y of flash.rows) ctx.fillRect(0, y * 60, 660, 60);
+        for (const y of flash.rows) ctx.fillRect(0, y * 60, 600, 60);
         ctx.globalAlpha = 1;
       }
       if (levelUp) {
@@ -879,14 +879,16 @@
         ctx.lineWidth = 12;
         ctx.lineJoin = "round";
         ctx.strokeStyle = "#0a1426";
-        ctx.strokeText("Nível " + levelUp.n + "!", 330, 390);
+        ctx.strokeText("Nível " + levelUp.n + "!", 300, 390);
         ctx.fillStyle = "#6ff0d5";
-        ctx.fillText("Nível " + levelUp.n + "!", 330, 390);
+        ctx.fillText("Nível " + levelUp.n + "!", 300, 390);
       }
     }
     // Sorteio sem reposição: cada ciclo contém todos os formatos.
     function randomPiece() {
-      if (!bag.length) bag = shapes.map((_, i) => i);
+      // Só as sete peças clássicas, de quatro blocos. As outras duas continuam na lista para não quebrar partidas salvas.
+      bag = bag.filter((i) => i !== 5 && i !== 8);
+      if (!bag.length) bag = [0, 1, 2, 3, 4, 6, 7];
       const i = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
       return shapes[i].split("/").map((r) => Array.from(r, (n) => Number(n) * (i + 1)));
     }
@@ -950,7 +952,7 @@
     }
     function intervalMs() {
       if (calm()) return 1600;
-      return $("speed").selectedIndex ? 1200 * Math.pow(hard() ? 0.9 : 0.93, stage() - 1) : 1200;
+      return $("speed").selectedIndex ? 1200 * Math.pow(hard() ? 0.87 : 0.93, stage() - 1) : 1200;
     }
     function showStage() {
       const n = stage(),
