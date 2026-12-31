@@ -1,8 +1,10 @@
 # Blocos · Jogo de encaixe em JavaScript
 
-**[Jogar no navegador](https://fernandoek.github.io/blocos/)** · [Controles](#controles) · [Testes](#testes)
+**[Jogar no navegador](https://fernandoek.github.io/blocos/)** · [Decisões de desenvolvimento](#decisões-de-desenvolvimento) · [Testes](#testes) · [Controles](#controles)
 
-Encaixe as peças em um tabuleiro de 11 × 20 casas e complete linhas para marcar pontos. Uma partida pode começar sem pressa, no Treino, ou já no nível 10. O jogo funciona com teclado ou toque e cabe em um único arquivo HTML.
+Jogo de encaixe para teclado e toque, desenvolvido com JavaScript, Canvas 2D e armazenamento local. A partida pode ser retomada depois de fechar o navegador. O jogo inteiro cabe em um único arquivo HTML.
+
+**Minha contribuição** foi definir as regras, avaliar a experiência de quem jogou e priorizar ajustes nos controles e na recuperação de partidas. Usei Claude e Codex para gerar e revisar o código e os testes.
 
 [![Partida demonstrativa no modo Normal, com a próxima peça, o placar e a posição de queda no tabuleiro](docs/partida.png)](https://fernandoek.github.io/blocos/)
 
@@ -38,7 +40,16 @@ Meu objetivo era permitir que alguém abrisse o jogo e começasse a jogar sem in
 - **Desfazer.** Antes de fixar a peça, o jogo guarda o tabuleiro, a pontuação e a sequência de peças. Se o jogador desfizer a jogada que encerrou a partida, o ranking anterior também volta.
 - **Tempo.** A queda tem um limite de avanço por quadro para evitar saltos em travamentos. O cronômetro mede o tempo de jogo separadamente e para quando a janela perde o foco.
 
-Defini os requisitos e revisei o comportamento do jogo com base nos testes. Usei Claude e Codex para gerar e revisar o código.
+### Um erro que apareceu no fim da partida
+
+Quando a última peça se fixava e a próxima não cabia, a partida terminava. No mesmo quadro, a rotina de queda ainda tentava ler a posição da peça que já havia sido removida. O erro podia ocorrer tanto com a seta para baixo pressionada quanto na queda automática.
+
+O [teste de regressão](testes/jogo.mjs) bloqueia o centro do topo do tabuleiro e deixa espaço para a última peça no canto. Em cada cenário, ele verifica se o jogo termina, registra um único resultado e permite desfazer sem deixar pontos indevidos no ranking.
+
+| Versão verificada no Chrome | Resultado |
+| --- | --- |
+| [Antes da correção](https://github.com/fernandoEK/blocos/tree/e17dbe3) | Falha ao ler a coordenada horizontal de uma peça inexistente. |
+| [Após a correção](https://github.com/fernandoEK/blocos/tree/5a35bb6) | A rotina interrompe a queda quando a partida termina. Os dois cenários passam. |
 
 ## Testes
 
@@ -54,4 +65,13 @@ Se o navegador estiver em outro local, defina `BROWSER_PATH` com o caminho do ex
 BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node testes/jogo.mjs
 ```
 
-O [teste de integração](testes/jogo.mjs) abre uma cópia do HTML em perfil temporário. Ele verifica progressão, eliminação simultânea de linhas, pontuação, pausa, retomada e desfazer. Também reproduz o fim de jogo por queda automática e com a seta pressionada, verificando se o ranking é revertido ao desfazer.
+O teste abre uma cópia do HTML em um perfil temporário. O processo termina com código diferente de zero se uma verificação falhar.
+
+| Área | O que o teste verifica |
+| --- | --- |
+| Controles | Movimento pelo teclado e pelos botões, repetição de Espaço e desfazer. |
+| Regras | Duas linhas simultâneas valem 405 pontos com a peça. Desfazer recupera o tabuleiro e o placar. |
+| Dificuldade | Limites de progressão, nível inicial, intervalo do Calmo e queda manual no Treino. |
+| Persistência | Pausa ao perder foco, recuperação da partida e separação do Top 5 por modo. |
+
+Os testes simulam cliques e teclas. A experiência de toque em uma tela física requer verificação manual.

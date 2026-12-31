@@ -10,11 +10,25 @@ function verificar() {
     if (!valor) throw Error(nome);
   }
   try {
+    function tecla(code, repeat = false) {
+      window.dispatchEvent(new KeyboardEvent("keydown", { code, repeat, cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent("keyup", { code }));
+    }
     $("level").value = "normal";
     $("startLevel").value = "1";
     $("go").click();
     conferir(state === "play" && stage() === 1, "início");
     conferir(stage(499) === 1 && stage(500) === 2, "progressão");
+    const x = piece.x;
+    tecla("ArrowLeft");
+    conferir(piece.x === x - 1, "movimento pelo teclado");
+    document.querySelector('[data-key="ArrowRight"]').click();
+    conferir(piece.x === x, "movimento pelo botão");
+    tecla("Space");
+    tecla("Space", true);
+    conferir(score === 5, "segurar Espaço não solta duas peças");
+    tecla("KeyZ");
+    conferir(score === 0, "desfazer pelo teclado");
     grid[18].fill(1, 2);
     grid[19].fill(1, 2);
     piece = {
@@ -55,6 +69,29 @@ function verificar() {
       undoEnd();
       conferir(state === "play" && records.length === 0, "reversão do ranking");
     }
+    $("level").value = "hard";
+    $("startLevel").value = "1";
+    start();
+    conferir(stage(299) === 1 && stage(300) === 2, "limite do modo Difícil");
+    $("startLevel").value = "10";
+    start();
+    conferir(stage() === 10 && score === 0, "nível inicial não concede pontos");
+    $("level").value = "calm";
+    start();
+    conferir(intervalMs() === 1600, "intervalo do modo Calmo");
+    $("level").value = "manual";
+    start();
+    for (let i = 0; i < 20; i++) frame(last + 100);
+    conferir(piece.y === 0, "treino sem queda automática");
+    const lista = Array.from({ length: 7 }, (_, points) => ({ mode: "Normal", points }));
+    lista.push({ mode: "Treino", points: 1 });
+    const melhores = topByMode(lista);
+    conferir(
+      melhores.length === 6 &&
+        melhores.filter((r) => r.mode === "Normal").map((r) => r.points).join() === "6,5,4,3,2" &&
+        melhores.some((r) => r.mode === "Treino"),
+      "Top 5 independente por modo",
+    );
     document.title = "PASS";
   } catch (error) {
     document.title = "FALHA " + error.message;
