@@ -740,7 +740,7 @@
           Soltou no lugar errado? <b>Desfazer</b> (tecla Z ou ↶) devolve a última peça para o alto.
           Vale uma vez por peça, inclusive no fim de jogo.
         </p>
-        <p>No Normal e no Difícil, a peça fixa assim que encosta embaixo.</p>
+        <p>No Normal e no Difícil, a peça fixa assim que encosta embaixo. A exceção é quando dá para encaixá-la de lado sob outro bloco: aí há um instante para isso.</p>
         <p>Se a pilha chegar ao topo e a próxima peça não couber, a partida termina.</p>
         <p>
           No Normal, o nível 2 começa com 500 pontos. No Difícil, com 300. O limite é o nível 10.
@@ -756,7 +756,7 @@
         <button id="guideButton">Como jogar</button><button id="top">Top 5</button>
       </div>
       <small id="hint">Pressione Enter para jogar</small
-      ><small id="version" hidden>Versão 1.5</small>
+      ><small id="version" hidden>Versão 1.6</small>
     </section>
   </dialog>
   <script>
@@ -903,6 +903,7 @@
       next = randomPiece();
       spawned = piece.a;
       elapsed = lock = resets = 0;
+      waiting = false;
       dirty = true;
       showNext();
       if (!fits(piece.x, 0, piece.a)) {
@@ -1259,6 +1260,7 @@
       $("startLevel").value = String(data.start);
       if ($("startLevel").selectedIndex < 0) $("startLevel").value = "1";
       elapsed = lock = resets = 0;
+      waiting = false;
       update();
       showNext();
       resume();
@@ -1483,9 +1485,31 @@
     $("full").onclick = full;
     document.onfullscreenchange = () =>
       ($("full").textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia");
-    // No Normal e no Difícil, encostou embaixo, fixou: não dá mais para arrastar.
+    // No Normal e no Difícil, encostou embaixo, fixou. A exceção é o encaixe por baixo:
+    // se der para entrar sob um bloco que está acima, a peça espera um instante só para isso.
+    let waiting = false;
+    function resting() {
+      return !calm() && !training() && !fits(piece.x, piece.y + 1, piece.a);
+    }
+    function covered(x) {
+      let n = 0;
+      cells(piece.a, (i, j) => {
+        for (let y = 0; y < piece.y + j; y++)
+          if (grid[y][x + i]) {
+            n++;
+            break;
+          }
+      });
+      return n;
+    }
+    function tucks(d) {
+      return fits(piece.x + d, piece.y, piece.a) && covered(piece.x + d) > covered(piece.x);
+    }
     function lockIfLanded() {
-      if (state === "play" && !calm() && !training() && !fits(piece.x, piece.y + 1, piece.a)) {
+      waiting = false;
+      if (state !== "play" || !resting()) return;
+      if (tucks(-1) || tucks(1)) waiting = true;
+      else {
         held = {};
         settle();
       }
@@ -1496,10 +1520,14 @@
           delete held[k];
           settle();
         } else lockIfLanded();
-      } else if (move(k === "ArrowLeft" ? -1 : 1, 0)) lockIfLanded();
+        return;
+      }
+      const d = k === "ArrowLeft" ? -1 : 1;
+      if (waiting && resting() && !tucks(d)) return;
+      if (move(d, 0)) lockIfLanded();
     }
     function turn() {
-      if (move(0, 0, true)) lockIfLanded();
+      if (!(waiting && resting()) && move(0, 0, true)) lockIfLanded();
     }
     function drop() {
       while (move(0, 1)) {}
@@ -1525,6 +1553,7 @@
       piece = { a, x: Math.floor((W - a[0].length) / 2), y: 0 };
       spawned = a;
       elapsed = lock = resets = 0;
+      waiting = false;
       held = {};
       flash = null;
       dirty = true;

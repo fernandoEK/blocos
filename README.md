@@ -34,7 +34,7 @@ Para jogar offline, [abra o arquivo HTML](https://github.com/fernandoEK/blocos/b
 
 ## Decisões de desenvolvimento
 
-Meu objetivo era permitir que alguém abrisse o jogo e começasse a jogar sem instalar dependências. A partir do retorno de quem jogou, reduzi a quantidade de botões visíveis e ajustei o momento em que a peça se fixa. Nos modos Normal e Difícil, o encaixe é imediato. No Calmo, há uma margem de 1,5 segundo para corrigir a posição.
+Meu objetivo era permitir que alguém abrisse o jogo e começasse a jogar sem instalar dependências. A partir do retorno de quem jogou, reduzi a quantidade de botões visíveis e ajustei o momento em que a peça se fixa. Nos modos Normal e Difícil, a peça fixa ao encostar, com uma breve espera apenas quando dá para encaixá-la de lado sob outro bloco. No Calmo, há uma margem de 1,5 segundo para corrigir a posição.
 
 - **Tabuleiro e desenho.** Uma matriz representa as casas ocupadas. O Canvas 2D desenha a partida e a prévia da próxima peça. A mesma verificação de colisões serve para mover, girar e projetar o local da queda.
 - **Desfazer.** Antes de fixar a peça, o jogo guarda o tabuleiro, a pontuação e a sequência de peças. Se o jogador desfizer a jogada que encerrou a partida, o ranking anterior também volta.
